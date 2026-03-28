@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+service RPCService {
+  rpc Increment(TokenRequest) returns (CounterResponse);
+  rpc Upload(FileRequest) returns (FileResponse);
+}
+
+message TokenRequest {
+  string token = 1;
+}
+
+message CounterResponse {
+  int32 result = 1;
+}
+
+message FileRequest {
+  string token = 1;
+  bytes file = 2;
+}
+
+message FileResponse {
+  string filename = 1;
+  int32 size = 2;
+}

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>RPC GUI</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            width: 250px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        button {
+            padding: 8px 15px;
+            margin-top: 10px;
+            border: none;
+            background: #007bff;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        input {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>RPC Dashboard</h2>
+
+<div class="container">
+
+    <!-- COUNTER -->
+    <div class="card">
+        <h3>Counter</h3>
+        <button onclick="increment()">Increment</button>
+        <p id="counter">-</p>
+    </div>
+
+    <!-- UPLOAD -->
+    <div class="card">
+        <h3>Upload File</h3>
+        <input type="file" id="file">
+        <br>
+        <button onclick="upload()">Upload</button>
+        <p id="upload">-</p>
+    </div>
+
+</div>
+
+<script>
+function increment(){
+    fetch('/increment')
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("counter").innerText = "Result: " + data.result;
+    });
+}
+
+function upload(){
+    let file = document.getElementById("file").files[0];
+
+    if(!file){
+        document.getElementById("upload").innerText = "Pilih file dulu!";
+        return;
+    }
+
+    let reader = new FileReader();
+
+    reader.onload = function(){
+        let base64 = reader.result.split(',')[1];
+
+        fetch('/upload', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({file: base64})
+        })
+        .then(res => res.json())
+        .then(data => {
+            if(data.error){
+                document.getElementById("upload").innerText = "Error!";
+            } else {
+                document.getElementById("upload").innerText =
+                    "Success (" + data.size + " bytes)";
+            }
+        });
+    };
+
+    reader.readAsDataURL(file);
+}
+</script>
+
+</body>
+</html>
